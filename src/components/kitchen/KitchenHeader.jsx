@@ -24,12 +24,17 @@ export default function KitchenHeader({
       })
     }
 
-    setTime(formatTime())
+    const timeoutId = setTimeout(() => {
+      setTime(formatTime())
+    }, 0)
     const interval = setInterval(() => {
       setTime(formatTime())
     }, 1000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearTimeout(timeoutId)
+      clearInterval(interval)
+    }
   }, [])
 
   // Fullscreen helper functions

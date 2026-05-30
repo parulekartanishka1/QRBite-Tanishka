@@ -11,7 +11,6 @@ import { STATUS_LABELS, STATUS_CLASS } from '@/lib/constants'
 export default function OrderCard({ order, onStatusChange }) {
   const [elapsed, setElapsed] = useState(0)
   const [checkedItems, setCheckedItems] = useState({})
-
   // Update time elapsed every 30 seconds
   useEffect(() => {
     const calculateElapsed = () => {
@@ -19,19 +18,19 @@ export default function OrderCard({ order, onStatusChange }) {
       return Math.max(0, Math.floor(diffMs / 60000)) // return minutes
     }
 
-    setElapsed(calculateElapsed())
+    const timeoutId = setTimeout(() => {
+      setElapsed(calculateElapsed())
+    }, 0)
 
     const interval = setInterval(() => {
       setElapsed(calculateElapsed())
     }, 30000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearTimeout(timeoutId)
+      clearInterval(interval)
+    }
   }, [order.createdAt])
-
-  // Reset checked items if items or ID changes
-  useEffect(() => {
-    setCheckedItems({})
-  }, [order.id])
 
   const toggleItemCheck = (idx) => {
     setCheckedItems((prev) => ({
