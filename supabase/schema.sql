@@ -228,6 +228,13 @@ CREATE POLICY "Admin read all profiles"
   ON public.profiles FOR SELECT
   USING (public.get_my_role() = 'admin');
 
+-- Allow a newly signed-up user to insert their own profile row.
+-- This is required because on first signup the user has no role yet,
+-- so get_my_role() returns NULL and the Admin policy blocks them.
+CREATE POLICY "User insert own profile"
+  ON public.profiles FOR INSERT
+  WITH CHECK (auth.uid() = id);
+
 CREATE POLICY "Admin manage profiles"
   ON public.profiles FOR ALL
   USING (public.get_my_role() = 'admin')
